@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pharma-See</title>
+<link rel="icon" href="LOGO/logo.jpg">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+<style>
+:root{
+ --bg-grad:linear-gradient(160deg,#eaf3ff 0%,#d3e6ff 45%,#bcd9ff 100%);
+ --grad:linear-gradient(135deg,#0b3d91 0%,#1e5aa8 35%,#2b7de9 70%,#38bdf8 100%);
+ --grad-soft:linear-gradient(135deg,#dbeafe 0%,#bfdbfe 50%,#e0f2fe 100%);
+ --nav-grad:linear-gradient(90deg,#0b3d91,#1e5aa8 50%,#2b7de9);
+ --side-grad:linear-gradient(180deg,#0b3d91 0%,#1e5aa8 55%,#2b7de9 100%);
+ --bg:#f4f7fb;--surface:#ffffff;--surface2:#eaf2ff;--text:#14284b;--muted:#5a6b8a;
+ --primary:#1e5aa8;--primary2:#2b7de9;--accent:#0ea5e9;--border:#cddcf3;
+ --shadow:0 8px 24px rgba(30,90,168,.14);--radius:16px;--ok:#16a34a;--warn:#f59e0b;--bad:#dc2626;
+}
+[data-theme="dark"]{
+ --bg-grad:linear-gradient(160deg,#060d1c 0%,#0b1a35 50%,#10305f 100%);
+ --grad:linear-gradient(135deg,#0b2a5e 0%,#1d4f9c 40%,#2b7de9 75%,#38bdf8 100%);
+ --grad-soft:linear-gradient(135deg,#1a2e55 0%,#16294b 50%,#1b3a66 100%);
+ --nav-grad:linear-gradient(90deg,#071a3d,#0f2f66 50%,#1d4f9c);
+ --side-grad:linear-gradient(180deg,#071a3d 0%,#0f2f66 55%,#1b4a92 100%);
+ --bg:#0b1220;--surface:#122140;--surface2:#1a2d52;--text:#e6eefb;--muted:#9fb0d0;
+ --primary:#6fb0ff;--primary2:#8cc2ff;--accent:#38bdf8;--border:#2a4272;
+ --shadow:0 8px 24px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:18px}
+body{font-family:'Segoe UI',system-ui,Arial,sans-serif;background:var(--bg-grad);background-attachment:fixed;min-height:100vh;color:var(--text);line-height:1.5;transition:background .3s,color .3s}
+a{color:var(--primary);text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+img{max-width:100%;display:block}
+.container{max-width:1180px;margin:0 auto;padding:0 20px}
+/* NAVBAR */
+.nav{position:sticky;top:0;z-index:50;background:var(--nav-grad);box-shadow:0 4px 18px rgba(11,61,145,.35)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;max-width:1180px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;color:#fff}
+.logo img{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.6)}
+.nav-links{display:flex;align-items:center;gap:14px}
+.nav-links a{font-weight:600;color:#fff;opacity:.92}
+.nav-links a:hover{opacity:1}
+.btn{border:none;border-radius:12px;padding:10px 16px;font-weight:700;font-size:1rem;transition:.2s}
+.btn-primary{background:var(--grad);color:#fff;box-shadow:0 4px 12px rgba(43,125,233,.35)}
+.btn-primary:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.btn-primary:disabled,.btn-outline:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
+.btn-outline{background:transparent;border:2px solid var(--primary);color:var(--primary)}
+.btn-outline:hover{background:var(--surface2)}
+.nav .btn-outline{border-color:#fff;color:#fff}
+.nav .btn-outline:hover{background:rgba(255,255,255,.15)}
+.nav .btn-primary{background:#fff;color:#0b3d91;box-shadow:none}
+.btn-ghost{background:var(--surface2);color:var(--text)}
+.btn-sm{padding:6px 10px;font-size:.9rem}
+.btn-lg{padding:14px 22px;font-size:1.1rem}
+.toggle{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:8px 12px;color:#fff}
+.hamburger{display:none;background:none;border:none;font-size:1.6rem;color:#fff}
+/* HERO */
+.hero{margin-top:26px;padding:56px 44px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;background:var(--grad);border-radius:26px;color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 70%);top:-160px;right:-120px}
+.hero h1{font-size:2.8rem;letter-spacing:2px;color:#fff}
+.hero .tag{font-size:1.3rem;font-weight:600;margin:10px 0;color:#c8ecff}
+.hero .title{font-size:1.05rem;color:#e3efff}
+.hero .btn-primary{background:#fff;color:#0b3d91;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.hero .btn-outline{border-color:#fff;color:#fff}
+.hero .btn-outline:hover{background:rgba(255,255,255,.18)}
+.float-wrap{position:relative;height:320px;overflow:hidden;border-radius:var(--radius);background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(4px)}
+.pill{position:absolute;padding:4px;border-radius:12px;background:rgba(255,255,255,.95);box-shadow:0 6px 16px rgba(0,0,0,.18);border:1px solid var(--border);animation:floatImg 6s ease-in-out infinite}
+@keyframes drift{0%{transform:translate(0,0)}25%{transform:translate(30px,-20px)}50%{transform:translate(-20px,25px)}75%{transform:translate(15px,10px)}100%{transform:translate(0,0)}}
+@keyframes floatImg{0%{transform:translate(0,0) rotate(0deg) scale(1)}25%{transform:translate(30px,-20px) rotate(8deg) scale(1.08)}50%{transform:translate(-20px,25px) rotate(-6deg) scale(0.95)}75%{transform:translate(15px,10px) rotate(4deg) scale(1.05)}100%{transform:translate(0,0) rotate(0deg) scale(1)}}
+@keyframes drift{0%{transform:translate(0,0)}25%{transform:translate(30px,-20px)}50%{transform:translate(-20px,25px)}75%{transform:translate(15px,10px)}100%{transform:translate(0,0)}}
+/* LANDING CAROUSEL */
+.carousel{position:relative;height:360px;border-radius:var(--radius);background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px 52px 34px;overflow:hidden}
+.car-stage{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:8px;animation:carIn .45s ease}
+@keyframes carIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.car-stage.back{animation-name:carInBack}
+@keyframes carInBack{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+.car-img{flex:1;width:100%;min-height:0;background:rgba(255,255,255,.92);border-radius:14px;display:flex;align-items:center;justify-content:center;padding:10px;overflow:hidden}
+.car-img img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(11,61,145,.3))}
+.car-img .placeholder{height:100%}
+.car-info{text-align:center;color:#fff}
+.car-info h3{color:#fff;font-size:1.15rem;margin:0}
+.car-info p{font-size:.85rem;color:#dbeafe;margin:0}
+.car-info .cprice{font-weight:800;font-size:1.05rem}
+.car-btn{position:absolute;top:50%;transform:translateY(-60%);width:40px;height:40px;border-radius:50%;border:none;background:#fff;color:#0b3d91;font-size:1.6rem;line-height:1;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:3;transition:.2s}
+.car-btn:hover{background:#dbeafe;transform:translateY(-60%) scale(1.08)}
+.car-btn.prev{left:8px}
+.car-btn.next{right:8px}
+.car-dots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:5px;flex-wrap:wrap;padding:0 50px}
+.car-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.4);border:none;padding:0;cursor:pointer}
+.car-dot.active{background:#fff;width:20px;border-radius:999px}
+/* SECTIONS */
+.section{padding:50px 0}
+.section h2{font-size:1.9rem;margin-bottom:20px;display:inline-block;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{background:linear-gradient(145deg,var(--surface),var(--surface2));border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.card h3{color:var(--primary);margin-bottom:6px}
+.grid{display:grid;gap:18px}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.feature-card{transition:.25s;border-top:4px solid var(--primary2)}
+.feature-card:hover{transform:translateY(-5px)}
+.info-list{display:grid;gap:10px}
+.info-list dt{font-weight:800;color:var(--primary)}
+.info-list dd{margin-bottom:12px}
+/* MODALS */
+.modal-backdrop{position:fixed;inset:0;background:rgba(6,20,50,.6);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal-backdrop.open{display:flex}
+.modal{background:linear-gradient(160deg,var(--surface),var(--surface2));border-radius:var(--radius);padding:24px;max-width:460px;width:100%;max-height:90vh;overflow:auto;box-shadow:var(--shadow);border:1px solid var(--border)}
+.modal h3{color:var(--primary);margin-bottom:14px}
+.field{margin-bottom:12px}
+.field label{display:block;font-weight:600;margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:1rem}
+.field input:focus{outline:2px solid var(--primary2)}
+.error{color:var(--bad);font-size:.9rem;margin-top:4px}
+/* APP LAYOUT */
+.app{display:none;min-height:100vh}
+.app.active{display:flex}
+.sidebar{width:240px;background:var(--side-grad);color:#fff;padding:16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;overflow:auto;box-shadow:4px 0 20px rgba(11,61,145,.3)}
+.sidebar .brand{font-weight:800;color:#fff;margin-bottom:10px;font-size:1.2rem}
+.sidebar .btn-ghost{background:rgba(255,255,255,.18);color:#fff}
+.navitem{padding:10px 12px;border-radius:12px;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:8px;color:#dcecff;transition:.2s}
+.navitem:hover{background:rgba(255,255,255,.14)}
+.navitem.active{background:#fff;color:#0b3d91}
+.main{flex:1;padding:24px;overflow:auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;padding:14px 18px;border-radius:var(--radius);background:var(--grad);color:#fff;box-shadow:var(--shadow)}
+.topbar h2{color:#fff}
+.topbar .btn-ghost{background:rgba(255,255,255,.2);color:#fff}
+.mobile-menu{display:none}
+@media(max-width:768px){
+ .hero{grid-template-columns:1fr;padding:34px 22px}
+ .hero h1{font-size:2.1rem}
+ .grid-3,.grid-2{grid-template-columns:1fr}
+ .sidebar{position:fixed;left:-260px;top:0;transition:.3s;z-index:60}
+ .sidebar.open{left:0}
+ .mobile-menu{display:block}
+ .app{flex-direction:column}
+ .nav-links a{display:none}
+}
+/* CARDS/TABLES */
+.stat-card{display:flex;flex-direction:column;gap:6px}
+.stat-card .num{font-size:2rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;background:var(--surface)}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;font-size:.95rem}
+th{background:var(--grad);color:#fff;font-weight:700}
+tr:nth-child(even) td{background:var(--surface2)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:700}
+.badge-ok{background:#dcfce7;color:#166534}
+.badge-warn{background:#fef3c7;color:#92400e}
+.badge-bad{background:#fee2e2;color:#991b1b}
+.badge-info{background:#dbeafe;color:#1e40af}
+[data-theme="dark"] .badge-ok{background:#14532d;color:#bbf7d0}
+[data-theme="dark"] .badge-warn{background:#78350f;color:#fde68a}
+[data-theme="dark"] .badge-bad{background:#7f1d1d;color:#fecaca}
+[data-theme="dark"] .badge-info{background:#1e3a8a;color:#bfdbfe}
+/* MED CARD (image-first) */
+.med-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.med-card{background:linear-gradient(160deg,var(--surface),var(--surface2));border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:.25s}
+.med-card:hover{transform:translateY(-5px);box-shadow:0 14px 32px rgba(30,90,168,.25)}
+.img-box{position:relative;height:200px;background:var(--grad-soft);display:flex;align-items:center;justify-content:center;padding:12px;cursor:zoom-in;overflow:hidden}
+.img-box img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:10px;filter:drop-shadow(0 6px 10px rgba(11,61,145,.25));transition:transform .3s}
+.img-box:hover img{transform:scale(1.08)}
+.img-chip{position:absolute;top:10px;left:10px;background:var(--grad);color:#fff;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:999px;z-index:2}
+.zoom-hint{position:absolute;bottom:8px;right:10px;font-size:.72rem;background:rgba(11,61,145,.75);color:#fff;padding:2px 8px;border-radius:999px;z-index:2}
+.placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--grad);color:#fff;font-size:3.5rem;border-radius:10px;cursor:default}
+.med-body{padding:14px;flex:1;display:flex;flex-direction:column;gap:5px}
+.med-body h4{color:var(--primary);font-size:1.1rem}
+.price{font-weight:800;font-size:1.25rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.actions{display:flex;gap:6px;margin-top:auto;padding-top:8px}
+.actions .btn{flex:1}
+/* CART */
+.cart-drawer{position:fixed;right:-380px;top:0;width:360px;max-width:100%;height:100vh;background:linear-gradient(180deg,var(--surface),var(--surface2));box-shadow:-4px 0 24px rgba(0,0,0,.3);transition:.3s;z-index:70;padding:16px;overflow:auto}
+.cart-drawer h3{color:var(--primary);margin-bottom:10px}
+.cart-drawer.open{right:0}
+.cart-badge{position:absolute;top:-6px;right:-6px;background:var(--bad);color:#fff;border-radius:999px;padding:2px 7px;font-size:.75rem;font-weight:700}
+.icon-btn{position:relative;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);border-radius:10px;padding:8px 12px;color:#fff}
+/* ANTE */
+.ante-bubble{position:fixed;bottom:20px;right:20px;z-index:80}
+.ante-chat{position:fixed;bottom:80px;right:20px;width:340px;max-width:calc(100% - 40px);height:460px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);display:none;flex-direction:column;z-index:80;overflow:hidden}
+.ante-chat.open{display:flex}
+.ante-head{padding:12px;font-weight:800;color:#fff;background:var(--grad)}
+.ante-msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{padding:8px 12px;border-radius:12px;max-width:85%;font-size:.95rem}
+.msg.bot{background:var(--surface2);align-self:flex-start}
+.msg.user{background:var(--grad);color:#fff;align-self:flex-end}
+.quick{display:flex;flex-wrap:wrap;gap:6px;padding:8px}
+.quick button{font-size:.8rem;padding:4px 8px}
+/* TOAST */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--grad);color:#fff;padding:12px 20px;border-radius:12px;box-shadow:var(--shadow);display:none;z-index:200}
+.toast.show{display:block}
+/* TABS */
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tab{padding:8px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);cursor:pointer;font-weight:600;color:var(--text)}
+.tab.active{background:var(--grad);color:#fff;border-color:transparent}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="logo"><img src="LOGO/logo.jpg" alt="logo" onerror="this.style.display='none'">Pharma-See</div>
+    <button class="hamburger" onclick="toggleSidebar()">☰</button>
+    <div class="nav-links" id="navLinks">
+      <a href="#about">About</a>
+      <a href="#features">Features</a>
+      <a href="#info">Info</a>
+      <button class="btn btn-outline" onclick="openModal('login')">Log In</button>
+      <button class="btn btn-primary" onclick="openModal('signup')">Sign Up</button>
+      <button class="toggle" onclick="toggleTheme()">🌙</button>
+    </div>
+  </div>
+</nav>
+
+<!-- LANDING -->
+<main id="landing">
+  <div class="container">
+    <section class="hero">
+      <div style="position:relative">
+        <h1>PHARMA-SEE</h1>
+        <div class="tag">See it. Reserve it. Pick it up.</div>
+        <div class="title">A Smart Community Pharmacy Website for Easier, Faster, and Safer Access to Medicines</div>
+        <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-lg" onclick="openModal('login')">Get Started</button>
+          <button class="btn btn-outline btn-lg" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">Features</button>
+        </div>
+      </div>
+      <div class="carousel" id="medCarousel">
+        <button class="car-btn prev" onclick="carMove(-1)" aria-label="Previous medicine">‹</button>
+        <div class="car-stage" id="carStage">
+          <div class="car-img" id="carImg"></div>
+          <div class="car-info"><h3 id="carName"></h3><p id="carSub"></p><div class="cprice" id="carPrice"></div></div>
+        </div>
+        <button class="car-btn next" onclick="carMove(1)" aria-label="Next medicine">›</button>
+        <div class="car-dots" id="carDots"></div>
+      </div>
+    </section>
+
+    <section id="info" class="section">
+      <h2>Info</h2>
+      <div class="card">
+        <dl class="info-list">
+          <div><dt>Project Name</dt><dd>Pharma-See</dd></div>
+          <div><dt>Tagline</dt><dd>See it. Reserve it. Pick it up.</dd></div>
+          <div><dt>Project Title</dt><dd>A Smart Community Pharmacy Website for Easier, Faster, and Safer Access to Medicines</dd></div>
+          <div><dt>Target Users</dt><dd>Customers of small community pharmacies, especially seniors, parents, caregivers, and individuals taking regular maintenance medicines, as well as local pharmacy staff and owners.</dd></div>
+          <div><dt>Core Pages</dt><dd>Home, Search and Reserve, Refill and Price Tools, About, Contact</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <h2>Features</h2>
+      <div class="grid grid-3">
+        <div class="card feature-card"><h3>1. See It (Live Stock & Price Checker)</h3><p>Search the medicine catalog to view real-time availability and exact prices before leaving home.</p></div>
+        <div class="card feature-card"><h3>2. Reserve It (Timed Pickup Reservation)</h3><p>Select needed medicines, fill out a reservation form with validation checks, and schedule a convenient pickup time.</p></div>
+        <div class="card feature-card"><h3>3. Pick It Up (Zero-Wait Collection)</h3><p>Collect reserved medicines at the scheduled time without waiting in long rush-hour lines.</p></div>
+        <div class="card feature-card"><h3>4. Refill & Dose Reminder Calculator</h3><p>Calculate supply duration and set reminders to help patients stay on schedule and avoid missed doses or late refills.</p></div>
+        <div class="card feature-card"><h3>5. Brand vs. Generic Price Comparison</h3><p>Compare brand-name and generic medicine prices side-by-side to make cost-effective choices.</p></div>
+        <div class="card feature-card"><h3>6. Ask the Pharmacist</h3><p>Direct contact form allowing customers to inquire about dosages, side effects, or drug interactions for safer medication use.</p></div>
+        <div class="card feature-card"><h3>7. Senior-Friendly Accessibility</h3><p>Mobile-friendly layout designed with clean navigation and large, readable text so older users and caregivers can browse easily.</p></div>
+      </div>
+    </section>
+
+    <section id="about" class="section">
+      <h2>About</h2>
+      <div class="grid grid-2">
+        <div class="card"><h3>Mission and Purpose</h3><p>Pharma-See is designed to make accessing medicines easier, faster, and safer for neighborhood communities.</p></div>
+        <div class="card"><h3>The Problem</h3><p>Getting medicine from a small community pharmacy is often slow, uncertain, and inconvenient. Customers, especially seniors, parents, and maintenance-medicine patients, frequently travel to a drugstore only to discover their medicine is out of stock, forcing them to visit multiple stores or endure long rush-hour queues. Patients also struggle with missed doses, price confusion between brand-name and generic drugs, unclear handwritten prescriptions, and limited access to pharmacist advice. Meanwhile, small pharmacies often lack an online presence and lose revenue from unnoticed low-stock or expired inventory.</p></div>
+        <div class="card"><h3>The Solution</h3><p>Most large delivery apps cater exclusively to major pharmacy chains, leaving neighborhood drugstores without a simple digital system. Pharma-See bridges this gap by combining live stock checking, pickup reservations, refill reminders, price comparisons, and pharmacist consultations into one accessible website.</p></div>
+        <div class="card"><h3>Community Support and Sustainability</h3><p>Pharma-See supports local drugstores by saving staff time, reducing expired stock, and improving customer retention. The platform is sustained through affordable monthly pharmacy subscriptions, optional premium add-ons (such as automated reminder messages and delivery scheduling), and potential partnerships with local health offices or barangays for senior and caregiver access programs.</p></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- LOGIN MODAL -->
+<div class="modal-backdrop" id="modal-login">
+  <div class="modal">
+    <h3>Log In</h3>
+    <div id="loginView">
+      <div class="field"><label>Email</label><input id="loginEmail" type="email"></div>
+      <div class="field"><label>Password</label><input id="loginPass" type="password"></div>
+      <div id="loginErr" class="error"></div>
+      <button class="btn btn-primary" style="width:100%" onclick="doLogin()">Log In</button>
+      <p style="margin-top:10px"><a href="#" onclick="showReset();return false">Forgot password?</a></p>
+    </div>
+    <div id="resetView" class="hidden">
+      <div class="field"><label>Email</label><input id="resetEmail"></div>
+      <button class="btn btn-primary" onclick="sendCode()">Send Code</button>
+      <div id="codeBox" class="hidden" style="margin:10px 0;padding:10px;background:var(--surface2);border-radius:10px;text-align:center;font-weight:800"></div>
+      <div class="field"><label>6-digit code</label><input id="resetCode"></div>
+      <div class="field"><label>New password</label><input id="newPass" type="password"></div>
+      <div class="field"><label>Confirm password</label><input id="newPass2" type="password"></div>
+      <div id="resetErr" class="error"></div>
+      <button class="btn btn-primary" style="width:100%" onclick="doReset()">Reset Password</button>
+      <button class="btn btn-ghost" style="width:100%;margin-top:8px" onclick="hideReset()">Back to login</button>
+    </div>
+    <button class="btn btn-ghost" style="width:100%;margin-top:8px" onclick="closeModal('login')">Close</button>
+  </div>
+</div>
+
+<!-- SIGNUP MODAL -->
+<div class="modal-backdrop" id="modal-signup">
+  <div class="modal">
+    <h3>Sign Up</h3>
+    <div class="field"><label>Email</label><input id="suEmail" type="email"></div>
+    <div class="field"><label>Password</label><input id="suPass" type="password"></div>
+    <div class="field"><label>Confirm Password</label><input id="suPass2" type="password"></div>
+    <div id="suErr" class="error"></div>
+    <button class="btn btn-primary" style="width:100%" onclick="doSignup()">Create Account</button>
+    <button class="btn btn-ghost" style="width:100%;margin-top:8px" onclick="closeModal('signup')">Close</button>
+  </div>
+</div>
+
+<!-- IMAGE LIGHTBOX -->
+<div class="modal-backdrop" id="modal-lightbox" onclick="closeModal('lightbox')">
+  <div class="modal" style="max-width:620px;text-align:center" onclick="event.stopPropagation()">
+    <div style="background:var(--grad-soft);border-radius:12px;padding:14px">
+      <img id="lbImg" src="" alt="" style="max-height:60vh;margin:0 auto;object-fit:contain">
+    </div>
+    <h3 id="lbCap" style="margin-top:12px"></h3>
+    <div id="lbSub" style="color:var(--muted);margin-bottom:10px"></div>
+    <button class="btn btn-primary" style="width:100%" onclick="closeModal('lightbox')">Close</button>
+  </div>
+</div>
+
+<!-- CUSTOMER APP -->
+<div class="app" id="custApp">
+  <aside class="sidebar" id="custSidebar">
+    <div class="brand">Pharma-See</div>
+    <div class="navitem active" data-panel="medicines" onclick="showCust('medicines')">💊 Medicines</div>
+    <div class="navitem" data-panel="dashboard" onclick="showCust('dashboard')">📊 Dashboard</div>
+    <div class="navitem" data-panel="request" onclick="showCust('request')">📝 Request Items</div>
+    <div class="navitem" data-panel="reserve" onclick="showCust('reserve')">📅 Reserve & Refill</div>
+    <div class="navitem" data-panel="ask" onclick="showCust('ask')">💬 Ask Pharmacist</div>
+    <div class="navitem" data-panel="contact" onclick="showCust('contact')">📞 Contact</div>
+    <div style="margin-top:auto;display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick="toggleTheme()">Theme</button>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Log out</button>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="mobile-menu btn btn-ghost" onclick="document.getElementById('custSidebar').classList.toggle('open')">☰</button>
+      <h2 id="custTitle">Medicines</h2>
+      <button class="icon-btn" onclick="toggleCart()">🛒 <span class="cart-badge" id="cartCount">0</span></button>
+    </div>
+    <div id="custContent"></div>
+  </div>
+</div>
+
+<!-- ADMIN APP -->
+<div class="app" id="adminApp">
+  <aside class="sidebar" id="adminSidebar">
+    <div class="brand">Admin Panel</div>
+    <div class="navitem active" data-panel="dashboard" onclick="showAdmin('dashboard')">📊 Dashboard</div>
+    <div class="navitem" data-panel="medmgmt" onclick="showAdmin('medmgmt')">➕ Medicine Mgmt</div>
+    <div class="navitem" data-panel="inventory" onclick="showAdmin('inventory')">📦 Inventory</div>
+    <div class="navitem" data-panel="orders" onclick="showAdmin('orders')">🧾 Customer Orders</div>
+    <div class="navitem" data-panel="requests" onclick="showAdmin('requests')">📋 Requested Items</div>
+    <div class="navitem" data-panel="reservations" onclick="showAdmin('reservations')">📅 Reservations</div>
+    <div class="navitem" data-panel="reports" onclick="showAdmin('reports')">📈 Reports</div>
+    <div class="navitem" data-panel="audit" onclick="showAdmin('audit')">🧾 Audit Logs</div>
+    <div style="margin-top:auto;display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick="toggleTheme()">Theme</button>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Log out</button>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="mobile-menu btn btn-ghost" onclick="document.getElementById('adminSidebar').classList.toggle('open')">☰</button>
+      <h2 id="adminTitle">Dashboard</h2>
+    </div>
+    <div id="adminContent"></div>
+  </div>
+</div>
+
+<!-- CART DRAWER -->
+<div class="cart-drawer" id="cartDrawer">
+  <h3>Cart</h3>
+  <div id="cartItems"></div>
+  <div id="cartTotal" style="font-weight:800;margin:12px 0"></div>
+  <button class="btn btn-primary" style="width:100%" onclick="checkout()">Checkout</button>
+  <button class="btn btn-ghost" style="width:100%;margin-top:8px" onclick="toggleCart()">Close</button>
+</div>
+
+<!-- ANTE -->
+<div class="ante-bubble"><button class="btn btn-primary" onclick="toggleAnte()">💬 Ante</button></div>
+<div class="ante-chat" id="anteChat">
+  <div class="ante-head">Ante — Pharma-See Assistant</div>
+  <div class="ante-msgs" id="anteMsgs"></div>
+  <div class="quick" id="anteQuick"></div>
+  <div style="display:flex;gap:6px;padding:8px;border-top:1px solid var(--border)">
+    <input id="anteInput" style="flex:1;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text)" placeholder="Ask me...">
+    <button class="btn btn-primary btn-sm" onclick="anteSend()">Send</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ DATA & STORAGE ============ */
+const ADMIN_EMAILS = ["samantha_caermare@sjp2cd.edu.ph","elle_cadorna@sjp2cd.edu.ph","angela_lariwan@sjp2cd.edu.ph"];
+const ADMIN_PASS = "PHARMA_SEE2026";
+const MEDS_SEED = [
+ // 1 Pain Relievers
+ {brand:"Biogesic Tab",generic:"Paracetamol",strength:"500 mg",form:"Tablet",price:5.00,category:"Pain Relievers",batch:"BGS-2024-0891",expiry:"11/2026",qty:50,image:"MEDICINES/biogesic.jpg"},
+ {brand:"Medicol 200",generic:"Ibuprofen",strength:"200 mg",form:"Softgel",price:7.00,category:"Pain Relievers",batch:"MED-200-5412",expiry:"03/2027",qty:8,image:"MEDICINES/medicol.jpg"},
+ {brand:"Medicol 400",generic:"Ibuprofen",strength:"400 mg",form:"Softgel",price:11.50,category:"Pain Relievers",batch:"MED-400-8821",expiry:"08/2027",qty:50,image:"MEDICINES/medicol 400.jpg"},
+ {brand:"Alaxan Xtra",generic:"Ibuprofen + Paracetamol",strength:"200 mg / 325 mg",form:"Capsule",price:9.75,category:"Pain Relievers",batch:"ALX-904-1123",expiry:"05/2026",qty:50,image:"MEDICINES/alaxan.jpg"},
+ {brand:"Mefenamic Acid",generic:"Mefenamic Acid",strength:"500 mg",form:"Capsule",price:12.00,category:"Pain Relievers",batch:"MEF-500-3310",expiry:"10/2026",qty:0,image:"MEDICINES/mefenamic.jpg"},
+ // 2 Antibacterials
+ {brand:"Amoxicillin",generic:"Amoxicillin",strength:"500 mg",form:"Capsule",price:10.00,category:"Antibacterials",batch:"AMX-500-7214",expiry:"02/2027",qty:50,image:"MEDICINES/amoxicillin.jpg"},
+ {brand:"Cefixime",generic:"Cefixime",strength:"200 mg",form:"Capsule",price:60.00,category:"Antibacterials",batch:"CFX-200-1109",expiry:"09/2026",qty:8,image:"MEDICINES/cefixime.jpg"},
+ {brand:"Azithromycin",generic:"Azithromycin",strength:"500 mg",form:"Tablet",price:85.00,category:"Antibacterials",batch:"AZT-500-6022",expiry:"12/2026",qty:50,image:"MEDICINES/Azithromycin.jpg"},
+ {brand:"Cefuroxime",generic:"Cefuroxime Axetil",strength:"500 mg",form:"Tablet",price:55.00,category:"Antibacterials",batch:"CFU-500-4187",expiry:"04/2027",qty:50,image:"MEDICINES/Cefuroxime.jpg"},
+ {brand:"Cotrimoxazole",generic:"Sulfamethoxazole + Trimethoprim",strength:"800 mg / 160 mg",form:"Tablet",price:15.00,category:"Antibacterials",batch:"CTX-800-2951",expiry:"01/2027",qty:0,image:"MEDICINES/Cotrimoxazole.jpg"},
+ // 3 Antidiarrheals
+ {brand:"Diatabs",generic:"Loperamide HCl",strength:"2 mg",form:"Capsule",price:8.00,category:"Antidiarrheals",batch:"DTB-002-8374",expiry:"07/2027",qty:50,image:"MEDICINES/diatabs.jpg"},
+ {brand:"Imodium",generic:"Loperamide HCl",strength:"2 mg",form:"Capsule",price:18.00,category:"Antidiarrheals",batch:"IMD-002-1940",expiry:"06/2026",qty:50,image:"MEDICINES/imodium.jpg"},
+ {brand:"Lomotil",generic:"Diphenoxylate HCl + Atropine Sulfate",strength:"2.5 mg / 0.025 mg",form:"Tablet",price:21.00,category:"Antidiarrheals",batch:"LMT-250-7033",expiry:"11/2026",qty:8,image:"MEDICINES/lomotil.jpg"},
+ // 4 Antacids
+ {brand:"Kremil-S Pink",generic:"Aluminum/Magnesium Hydroxide + Simethicone",strength:"178 mg / 233 mg / 30 mg",form:"Chewable Tablet",price:8.00,category:"Antacids",batch:"KRM-PNK-3811",expiry:"08/2026",qty:50,image:"MEDICINES/kremil-s pink.jpg"},
+ {brand:"Kremil-S Advance",generic:"Famotidine + Calcium Carbonate + Mg Hydroxide",strength:"10 mg / 800 mg / 165 mg",form:"Chewable Tablet",price:20.00,category:"Antacids",batch:"KRM-ADV-9024",expiry:"02/2027",qty:50,image:"MEDICINES/kremil-s advance.jpg"},
+ {brand:"Gaviscon Plain",generic:"Sodium Alginate + Sodium Bicarbonate + Calcium Carbonate",strength:"10 mL",form:"Sachet",price:31.00,category:"Antacids",batch:"GVS-PLN-5120",expiry:"05/2027",qty:8,image:"MEDICINES/gaviscon plain.jpg"},
+ {brand:"Gaviscon Double Action",generic:"Sodium Alginate + Sodium Bicarbonate + Calcium Carbonate",strength:"10 mL",form:"Sachet",price:36.00,category:"Antacids",batch:"GVS-DBL-8841",expiry:"10/2026",qty:50,image:"MEDICINES/gaviscon double action.jpg"},
+ {brand:"Maalox",generic:"Aluminum Hydroxide + Magnesium Hydroxide",strength:"200 mg / 200 mg",form:"Chewable Tablet",price:13.00,category:"Antacids",batch:"MLX-200-6392",expiry:"03/2027",qty:0,image:"MEDICINES/maalox.jpg"},
+ // 5 Food Supplements
+ {brand:"Eyeberry",generic:"Bilberry Extract + Lutein",strength:"80 mg / 5 mg",form:"Capsule",price:25.00,category:"Food Supplements",batch:"EYB-080-1492",expiry:"04/2027",qty:50,image:"MEDICINES/eyeberry.jpg"},
+ {brand:"Optein",generic:"Lutein + Zeaxanthin",strength:"10 mg / 2 mg",form:"Capsule",price:27.00,category:"Food Supplements",batch:"OPT-010-8831",expiry:"01/2027",qty:50,image:"MEDICINES/optein.jpg"},
+ {brand:"Ginkgo Biloba",generic:"Ginkgo Biloba Leaf Extract",strength:"120 mg",form:"Capsule",price:16.00,category:"Food Supplements",batch:"GKB-120-4091",expiry:"09/2026",qty:50,image:"MEDICINES/ginkgo biloba.jpg"},
+ {brand:"Fish Oil",generic:"Omega-3 Fatty Acids",strength:"1000 mg",form:"Softgel",price:14.50,category:"Food Supplements",batch:"FSH-100-3329",expiry:"12/2026",qty:8,image:"MEDICINES/fish oil.jpg"},
+ {brand:"Lecit E",generic:"Lecithin + Vitamin E",strength:"1200 mg / 200 IU",form:"Softgel",price:15.00,category:"Food Supplements",batch:"LCT-120-7714",expiry:"06/2027",qty:50,image:"MEDICINES/lecit e.jpg"},
+ // 6 Vitamins
+ {brand:"Stresstabs",generic:"Multivitamins + Iron + B-Complex",strength:"High Potency Formula",form:"Tablet",price:11.50,category:"Vitamins",batch:"STR-901-5521",expiry:"07/2027",qty:50,image:"MEDICINES/stresstabs.jpg"},
+ {brand:"Myra-E",generic:"d-Alpha Tocopherol (Vitamin E)",strength:"400 IU",form:"Capsule",price:14.00,category:"Vitamins",batch:"MYR-400-2084",expiry:"11/2026",qty:50,image:"MEDICINES/myra-e.jpg"},
+ {brand:"Bewell-C",generic:"Sodium Ascorbate (Non-Acidic Vitamin C)",strength:"500 mg",form:"Capsule",price:7.50,category:"Vitamins",batch:"BWC-500-6190",expiry:"08/2027",qty:50,image:"MEDICINES/bewell-c.jpg"},
+ {brand:"Lactezin",generic:"Lactoferrin + Vitamin E + Zinc",strength:"100 mg / 11 IU / 5 mg",form:"Capsule",price:28.00,category:"Vitamins",batch:"LCT-100-9432",expiry:"03/2027",qty:50,image:"MEDICINES/lactezin.jpg"},
+];
+
+function uid(){return 'id_'+Math.random().toString(36).slice(2,10)}
+function today(){return new Date()}
+function parseExpiry(s){const [m,y]=s.split('/');return new Date(parseInt(y),parseInt(m)-1,1)}
+function expiryStatus(s){
+ const e=parseExpiry(s);const now=new Date();
+ if(e < new Date(now.getFullYear(),now.getMonth(),1)) return 'Expired';
+ const diff=(e-now)/(1000*60*60*24);
+ if(diff<=60) return 'Near Expiry';
+ return 'OK';
+}
+function stockStatus(q){if(q<=0)return 'Out of Stock';if(q<=10)return 'Low Stock';return 'In Stock'}
+function load(key,def){try{const v=localStorage.getItem(key);return v?JSON.parse(v):def}catch(e){return def}}
+function save(key,v){localStorage.setItem(key,JSON.stringify(v))}
+
+function seed(){
+ if(!localStorage.getItem('ps_seeded')){
+   const meds=MEDS_SEED.map(m=>({...m,id:uid()}));
+   save('ps_meds',meds);
+   save('ps_users',[]);
+   save('ps_orders',seedOrders());
+   save('ps_reservations',[]);
+   save('ps_requests',[]);
+   save('ps_asks',[]);
+   save('ps_audit',[]);
+   save('ps_reminders',[]);
+   save('ps_cart',[]);
+   localStorage.setItem('ps_seeded','1');
+ }
+}
+function seedOrders(){return []}
+function seedSampleOrders(){
+ const meds=load('ps_meds',[]);
+ if(meds.length===0) return;
+ const find=b=>meds.find(m=>m.brand===b);
+ const mkOrder=(email,items,status='Completed')=>{
+   const its=items.map(([b,q])=>{const m=find(b);return {medId:m.id,brand:m.brand,qty:q,price:m.price,subtotal:m.price*q}});
+   const total=its.reduce((a,i)=>a+i.subtotal,0);
+   return {id:uid(),customer:email,items:its,total,payment:'GCash',status,date:new Date(Date.now()-Math.random()*10*86400000).toISOString()};
+ };
+ const orders=[
+   mkOrder('sample@cust.com',[['Biogesic Tab',3],['Bewell-C',2]]),
+   mkOrder('sample@cust.com',[['Diatabs',1],['Imodium',1]]),
+   mkOrder('sample@cust.com',[['Stresstabs',4]]),
+   mkOrder('sample@cust.com',[['Amoxicillin',2],['Cefixime',1]]),
+   mkOrder('sample@cust.com',[['Kremil-S Pink',3]]),
+ ];
+ save('ps_orders',orders);
+}
+// keep image paths of built-in medicines up to date (does not touch images uploaded by admin)
+function syncSeedImages(){
+ const meds=load('ps_meds',[]);let changed=false;
+ meds.forEach(m=>{
+   const s=MEDS_SEED.find(x=>x.brand===m.brand);
+   if(s && s.image && !(m.image||'').startsWith('data:') && m.image!==s.image){m.image=s.image;changed=true}
+ });
+ if(changed) save('ps_meds',meds);
+}
+
+let theme=load('ps_theme','light');
+function applyTheme(){document.documentElement.setAttribute('data-theme',theme);document.querySelectorAll('.toggle').forEach(b=>b.textContent=theme==='dark'?'☀️':'🌙')}
+function toggleTheme(){theme=theme==='dark'?'light':'dark';save('ps_theme',theme);applyTheme()}
+
+let session=load('ps_session',null);
+function audit(action,email,detail=''){const logs=load('ps_audit',[]);logs.unshift({ts:new Date().toISOString(),action,email,detail});save('ps_audit',logs)}
+
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
+function toggleSidebar(){const s=document.querySelector('.sidebar.open, #custSidebar');if(s)s.classList.toggle('open')}
+
+/* ============ MODALS ============ */
+function openModal(n){document.getElementById('modal-'+n).classList.add('open')}
+function closeModal(n){document.getElementById('modal-'+n).classList.remove('open')}
+function togglePass(id){const i=document.getElementById(id);i.type=i.type==='password'?'text':'password'}
+
+function doLogin(){
+ const email=document.getElementById('loginEmail').value.trim();
+ const pass=document.getElementById('loginPass').value;
+ const err=document.getElementById('loginErr');err.textContent='';
+ if(!email||!pass){err.textContent='Enter email and password';return}
+ const users=load('ps_users',[]);
+ const isAdmin=ADMIN_EMAILS.includes(email);
+ if(isAdmin){
+   const ov=load('ps_adminpass',{});const expected=ov[email]||ADMIN_PASS;
+   if(pass!==expected){err.textContent='Wrong password';return}
+ } else {
+   const u=users.find(x=>x.email===email);
+   if(!u||u.password!==pass){err.textContent='Invalid email or password';return}
+ }
+ session={email,role:isAdmin?'admin':'customer'};
+ save('ps_session',session);
+ audit('Login',email);
+ closeModal('login');
+ toast('Welcome '+email);
+ if(isAdmin){showApp('admin')}else{showApp('customer')}
+}
+function doSignup(){
+ const email=document.getElementById('suEmail').value.trim();
+ const p=document.getElementById('suPass').value;
+ const p2=document.getElementById('suPass2').value;
+ const err=document.getElementById('suErr');err.textContent='';
+ const re=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+ if(!re.test(email)){err.textContent='Invalid email format';return}
+ if(p.length<8){err.textContent='Password must be at least 8 characters';return}
+ if(p!==p2){err.textContent='Passwords do not match';return}
+ if(ADMIN_EMAILS.includes(email)){err.textContent='This email is reserved';return}
+ const users=load('ps_users',[]);
+ if(users.find(x=>x.email===email)){err.textContent='Email already exists';return}
+ users.push({email,password:p});save('ps_users',users);
+ audit('Signup',email);
+ toast('Account created');closeModal('signup');
+}
+function showReset(){document.getElementById('loginView').classList.add('hidden');document.getElementById('resetView').classList.remove('hidden')}
+function hideReset(){document.getElementById('resetView').classList.add('hidden');document.getElementById('loginView').classList.remove('hidden')}
+let resetCode=null;
+function sendCode(){
+ const email=document.getElementById('resetEmail').value.trim();
+ const users=load('ps_users',[]);
+ if(!users.find(x=>x.email===email)&&!ADMIN_EMAILS.includes(email)){document.getElementById('resetErr').textContent='Email not found';return}
+ resetCode=String(Math.floor(100000+Math.random()*900000));
+ const box=document.getElementById('codeBox');box.textContent='Demo code: '+resetCode;box.classList.remove('hidden');
+ document.getElementById('resetErr').textContent='';
+}
+function doReset(){
+ const email=document.getElementById('resetEmail').value.trim();
+ const code=document.getElementById('resetCode').value.trim();
+ const np=document.getElementById('newPass').value;
+ const np2=document.getElementById('newPass2').value;
+ const err=document.getElementById('resetErr');err.textContent='';
+ if(code!==resetCode){err.textContent='Wrong code';return}
+ if(np.length<8){err.textContent='Min 8 chars';return}
+ if(np!==np2){err.textContent='Passwords do not match';return}
+ const users=load('ps_users',[]);
+ const u=users.find(x=>x.email===email);
+ if(u){u.password=np;save('ps_users',users)}
+ else if(ADMIN_EMAILS.includes(email)){
+   const ov=load('ps_adminpass',{});ov[email]=np;save('ps_adminpass',ov);
+ }
+ audit('Password Reset',email);
+ toast('Password updated');hideReset();
+}
+
+function showApp(which){
+ document.getElementById('landing').style.display='none';
+ document.querySelector('.nav').style.display='none';
+ if(which==='customer'){document.getElementById('custApp').classList.add('active');showCust('medicines')}
+ else{document.getElementById('adminApp').classList.add('active');showAdmin('dashboard')}
+}
+
+function logout(){audit('Logout',session.email);session=null;save('ps_session',null);location.reload()}
+
+/* ============ CUSTOMER ============ */
+let custPanel='medicines';
+function showCust(p){
+ custPanel=p;
+ document.querySelectorAll('#custSidebar .navitem').forEach(n=>n.classList.toggle('active',n.dataset.panel===p));
+ const titles={medicines:'Medicines',dashboard:'Dashboard',request:'Request Items',reserve:'Reserve & Refill',ask:'Ask Pharmacist',contact:'Contact'};
+ document.getElementById('custTitle').textContent=titles[p];
+ renderCust();
+}
+function renderCust(){
+ const c=document.getElementById('custContent');
+ if(custPanel==='medicines') renderMedicines(c);
+ else if(custPanel==='dashboard') renderCustDashboard(c);
+ else if(custPanel==='request') renderRequest(c);
+ else if(custPanel==='reserve') renderReserve(c);
+ else if(custPanel==='ask') renderAsk(c);
+ else if(custPanel==='contact') renderContact(c);
+}
+
+/* ---- IMAGE HANDLING ----
+   Tries the saved image first, then common file names inside MEDICINES/ and assets/
+   (e.g. MEDICINES/Optein.jpg, MEDICINES/optein.png). If nothing loads, a 💊 placeholder shows. */
+function imgCandidates(m){
+ const out=[];
+ if(m.image) out.push(m.image);
+ if(!(m.image||'').startsWith('data:')){
+   const names=[m.brand,m.brand.toLowerCase()];
+   ['MEDICINES','assets'].forEach(dir=>names.forEach(n=>['jpg','png','jpeg','webp'].forEach(ext=>out.push(`${dir}/${n}.${ext}`))));
+ }
+ return [...new Set(out)];
+}
+function medImg(m){
+ const list=imgCandidates(m);
+ const enc=encodeURIComponent(JSON.stringify(list));
+ const first=list[0]||'';
+ return `<div class="img-box" data-name="${m.brand}" data-sub="${m.generic} • ${m.strength} • ${m.form}" onclick="openLightbox(this)">
+   <span class="img-chip">${m.category}</span>
+   ${first?`<img src="${first}" alt="${m.brand}" loading="lazy" data-c="${enc}" data-i="0" onerror="imgNext(this)"><span class="zoom-hint">🔍 Tap to enlarge</span>`:`<div class="placeholder">💊</div>`}
+ </div>`;
+}
+function imgNext(img){
+ let list=[];try{list=JSON.parse(decodeURIComponent(img.dataset.c))}catch(e){}
+ const i=(parseInt(img.dataset.i)||0)+1;
+ if(i<list.length){img.dataset.i=i;img.src=list[i]}
+ else{
+   const box=img.parentElement;
+   const hint=box.querySelector('.zoom-hint');if(hint)hint.remove();
+   img.outerHTML='<div class="placeholder">💊</div>';
+ }
+}
+function openLightbox(box){
+ const img=box.querySelector('img');
+ if(!img)return;
+ document.getElementById('lbImg').src=img.src;
+ document.getElementById('lbImg').alt=box.dataset.name;
+ document.getElementById('lbCap').textContent=box.dataset.name;
+ document.getElementById('lbSub').textContent=box.dataset.sub;
+ openModal('lightbox');
+}
+
+function expiryBadge(m){const s=expiryStatus(m.expiry);if(s==='Expired')return `<span class="badge badge-bad">Expired</span>`;if(s==='Near Expiry')return `<span class="badge badge-warn">Near Expiry</span>`;return ''}
+function stockBadge(m){const s=stockStatus(m.qty);const cls=s==='In Stock'?'badge-ok':s==='Low Stock'?'badge-warn':'badge-bad';return `<span class="badge ${cls}">${s}</span>`}
+function medDisabled(m){return m.qty<=0 || expiryStatus(m.expiry)==='Expired'}
+
+let filters={q:'',cat:'All',status:'All'};
+function renderMedicines(c){
+ const meds=load('ps_meds',[]);
+ const cats=['All',...new Set(meds.map(m=>m.category))];
+ c.innerHTML=`
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+    <input id="medSearch" value="${filters.q.replace(/"/g,'&quot;')}" placeholder="Search medicine..." style="flex:1;min-width:180px;padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text)" oninput="filters.q=this.value;renderMedGrid()">
+    <select onchange="filters.cat=this.value;renderMedGrid()" style="padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text)">
+      ${cats.map(x=>`<option ${filters.cat===x?'selected':''}>${x}</option>`).join('')}
+    </select>
+    <select onchange="filters.status=this.value;renderMedGrid()" style="padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text)">
+      ${['All','In Stock','Low Stock','Out of Stock'].map(x=>`<option ${filters.status===x?'selected':''}>${x}</option>`).join('')}
+    </select>
+    <button class="btn btn-primary" onclick="showComp()">Brand vs Generic</button>
+  </div>
+  <div class="med-grid" id="medGrid"></div>
+  <div id="compView" class="hidden" style="margin-top:20px"></div>
+ `;
+ renderMedGrid();
+}
+function renderMedGrid(){
+ const meds=load('ps_meds',[]);
+ const grid=document.getElementById('medGrid');
+ if(!grid)return;
+ const list=meds.filter(m=>{
+   if(filters.q && !(`${m.brand} ${m.generic}`.toLowerCase().includes(filters.q.toLowerCase()))) return false;
+   if(filters.cat!=='All' && m.category!==filters.cat) return false;
+   if(filters.status!=='All' && stockStatus(m.qty)!==filters.status) return false;
+   return true;
+ });
+ grid.innerHTML=list.map(m=>`
+  <div class="med-card">
+    ${medImg(m)}
+    <div class="med-body">
+      <h4>${m.brand}</h4>
+      <div style="font-size:.9rem;color:var(--muted)">${m.generic}</div>
+      <div style="font-size:.85rem;color:var(--muted)">${m.strength} • ${m.form}</div>
+      <div>${stockBadge(m)} ${expiryBadge(m)}</div>
+      <div class="price">₱${m.price.toFixed(2)}</div>
+      <div style="font-size:.8rem;color:var(--muted)">Batch: ${m.batch} | Exp: ${m.expiry}</div>
+      <div class="actions">
+        <button class="btn btn-primary btn-sm" ${medDisabled(m)?'disabled':''} onclick="addToCart('${m.id}')">Add to Cart</button>
+        <button class="btn btn-outline btn-sm" ${medDisabled(m)?'disabled':''} onclick="quickReserve('${m.id}')">Reserve</button>
+      </div>
+    </div>
+  </div>
+ `).join('')||'<p>No medicines found.</p>';
+}
+function quickReserve(id){
+ const m=load('ps_meds',[]).find(x=>x.id===id);
+ showCust('reserve');
+ setTimeout(()=>{const i=document.getElementById('resItems');if(i&&m){i.value=m.brand}},0);
+}
+
+function showComp(){
+ const box=document.getElementById('compView');box.classList.toggle('hidden');
+ if(box.classList.contains('hidden')) return;
+ const meds=load('ps_meds',[]);
+ const groups={};
+ meds.forEach(m=>{ (groups[m.generic]=groups[m.generic]||[]).push(m)});
+ let html='<h3 style="color:var(--primary);margin-bottom:10px">Brand vs Generic Comparison</h3>';
+ Object.keys(groups).forEach(g=>{
+   if(groups[g].length<2) return;
+   const sorted=[...groups[g]].sort((a,b)=>a.price-b.price);
+   html+=`<div class="card" style="margin-bottom:10px"><strong>${g}</strong><table><tr><th>Brand</th><th>Price</th><th>Stock</th></tr>${sorted.map(m=>`<tr><td>${m.brand}</td><td>₱${m.price.toFixed(2)}</td><td>${stockStatus(m.qty)}</td></tr>`).join('')}<tr><td><em>Savings (vs highest)</em></td><td colspan="2">₱${(sorted[sorted.length-1].price-sorted[0].price).toFixed(2)}</td></tr></table></div>`;
+ });
+ box.innerHTML=html;
+}
+
+/* CART */
+function cart(){return load('ps_cart',[])}
+function saveCart(v){save('ps_cart',v);updateCartCount()}
+function updateCartCount(){document.getElementById('cartCount').textContent=cart().reduce((a,i)=>a+i.qty,0)}
+function addToCart(id){
+ const meds=load('ps_meds',[]);const m=meds.find(x=>x.id===id);
+ if(!m||medDisabled(m)){toast('Unavailable');return}
+ const c=cart();const e=c.find(x=>x.medId===id);
+ if(e){if(e.qty+1>m.qty){toast('Not enough stock');return}e.qty++}
+ else c.push({medId:id,brand:m.brand,qty:1,price:m.price});
+ saveCart(c);toast('Added to cart');
+}
+function toggleCart(){document.getElementById('cartDrawer').classList.toggle('open');renderCart()}
+function renderCart(){
+ const c=cart();const meds=load('ps_meds',[]);
+ const box=document.getElementById('cartItems');
+ box.innerHTML=c.map((it,i)=>{
+   const m=meds.find(x=>x.id===it.medId);
+   const max=m?m.qty:it.qty;
+   return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:8px;background:var(--surface2);border-radius:10px">
+     <div><strong>${it.brand}</strong><br>₱${it.price.toFixed(2)} x ${it.qty} = ₱${(it.price*it.qty).toFixed(2)}</div>
+     <div style="display:flex;gap:4px;align-items:center">
+       <button class="btn btn-ghost btn-sm" onclick="changeQty(${i},-1)">-</button>
+       <span>${it.qty}</span>
+       <button class="btn btn-ghost btn-sm" onclick="changeQty(${i},1,${max})">+</button>
+       <button class="btn btn-ghost btn-sm" onclick="removeCart(${i})">x</button>
+     </div>
+   </div>`;
+ }).join('')||'<p>Cart is empty.</p>';
+ const total=c.reduce((a,i)=>a+i.price*i.qty,0);
+ document.getElementById('cartTotal').textContent='Total: ₱'+total.toFixed(2);
+}
+function changeQty(i,delta,max){
+ const c=cart();
+ if(delta>0 && c[i].qty+1>max){toast('Not enough stock');return}
+ c[i].qty+=delta;
+ if(c[i].qty<1)c[i].qty=1;
+ saveCart(c);renderCart();
+}
+function removeCart(i){const c=cart();c.splice(i,1);saveCart(c);renderCart()}
+
+function checkout(){
+ const c=cart();
+ if(c.length===0){toast('Cart empty');return}
+ const meds=load('ps_meds',[]);
+ for(const it of c){
+   const m=meds.find(x=>x.id===it.medId);
+   if(!m||m.qty<it.qty||expiryStatus(m.expiry)==='Expired'){toast('Item unavailable: '+it.brand);return}
+ }
+ const method=prompt('Online payment only. Choose: GCash / Maya / MariBank','GCash');
+ if(!['GCash','Maya','MariBank'].includes(method)){toast('Invalid payment');return}
+ const ref='REF-'+Math.floor(100000+Math.random()*900000);
+ if(!confirm(`Simulated payment to ${method}. Reference: ${ref}. Pay now?`)) return;
+ const items=c.map(it=>({...it,subtotal:it.price*it.qty}));
+ const total=items.reduce((a,i)=>a+i.subtotal,0);
+ const order={id:uid(),customer:session.email,items,total,payment:method,status:'Pending',date:new Date().toISOString(),ref};
+ const orders=load('ps_orders',[]);orders.unshift(order);save('ps_orders',orders);
+ c.forEach(it=>{const m=meds.find(x=>x.id===it.medId);m.qty-=it.qty});
+ save('ps_meds',meds);
+ saveCart([]);
+ audit('Order',session.email,order.id);
+ toast('Payment successful. Order created.');
+ toggleCart();
+ alert(`Receipt\nOrder: ${order.id}\nRef: ${ref}\nTotal: ₱${total.toFixed(2)}\nPayment: ${method}`);
+ renderCust();
+}
+
+/* ============ DASHBOARD (customer) ============ */
+function renderCustDashboard(c){
+ const orders=load('ps_orders',[]).filter(o=>o.customer===session.email);
+ const res=load('ps_reservations',[]).filter(r=>r.customer===session.email);
+ const reqs=load('ps_requests',[]).filter(r=>r.customer===session.email);
+ c.innerHTML=`
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(this,'purch')">Purchases</div>
+    <div class="tab" onclick="switchTab(this,'resv')">Reservations</div>
+    <div class="tab" onclick="switchTab(this,'reqs')">Requests</div>
+  </div>
+  <div id="tab-purch">${renderOrdersTable(orders)}</div>
+  <div id="tab-resv" class="hidden">${renderResTable(res,true)}</div>
+  <div id="tab-reqs" class="hidden">${renderReqTable(reqs)}</div>
+ `;
+}
+function switchTab(el,id){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');['purch','resv','reqs'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hidden',x!==id))}
+function renderOrdersTable(orders){return `<div class="table-wrap"><table><tr><th>ID</th><th>Date</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr>${orders.map(o=>`<tr><td>${o.id.slice(-6)}</td><td>${new Date(o.date).toLocaleString()}</td><td>${o.items.map(i=>i.brand+' x'+i.qty).join(', ')}</td><td>₱${o.total.toFixed(2)}</td><td>${o.payment}</td><td>${o.status}</td></tr>`).join('')||'<tr><td colspan="6">No orders</td></tr>'}</table></div>`}
+function renderResTable(res,cust){return `<div class="table-wrap"><table><tr><th>ID</th><th>Date</th><th>Pickup</th><th>Items</th><th>Status</th>${cust?'<th>Action</th>':''}</tr>${res.map(r=>`<tr><td>${r.id.slice(-6)}</td><td>${new Date(r.created).toLocaleDateString()}</td><td>${r.pickupDate} ${r.pickupTime}</td><td>${r.items.map(i=>i.brand+' x'+i.qty).join(', ')}</td><td>${r.status}</td>${cust?`<td>${r.status==='Pending'?`<button class="btn btn-ghost btn-sm" onclick="cancelRes('${r.id}')">Cancel</button>`:''}</td>`:''}</tr>`).join('')||'<tr><td colspan="6">No reservations</td></tr>'}</table></div>`}
+function renderReqTable(reqs){return `<div class="table-wrap"><table><tr><th>Name</th><th>Strength</th><th>Qty</th><th>Note</th><th>Status</th></tr>${reqs.map(r=>`<tr><td>${r.name}</td><td>${r.strength}</td><td>${r.qty}</td><td>${r.note}</td><td>${r.status}</td></tr>`).join('')||'<tr><td colspan="5">No requests</td></tr>'}</table></div>`}
+function cancelRes(id){const res=load('ps_reservations',[]);const r=res.find(x=>x.id===id);if(r&&r.status==='Pending'){r.status='Cancelled';save('ps_reservations',res);audit('Reservation Cancelled',session.email,id);renderCust()}}
+
+/* ============ REQUEST ITEMS ============ */
+function renderRequest(c){
+ c.innerHTML=`<div class="card" style="max-width:520px">
+  <h3>Request an Item</h3>
+  <div class="field"><label>Medicine name</label><input id="reqName"></div>
+  <div class="field"><label>Strength</label><input id="reqStr"></div>
+  <div class="field"><label>Quantity</label><input id="reqQty" type="number" min="1"></div>
+  <div class="field"><label>Note</label><textarea id="reqNote"></textarea></div>
+  <button class="btn btn-primary" onclick="submitRequest()">Submit Request</button>
+ </div>`;
+}
+function submitRequest(){
+ const name=document.getElementById('reqName').value.trim();
+ const strength=document.getElementById('reqStr').value.trim();
+ const qty=parseInt(document.getElementById('reqQty').value);
+ const note=document.getElementById('reqNote').value.trim();
+ if(!name||!strength||!qty||qty<1){toast('Fill all fields');return}
+ const reqs=load('ps_requests',[]);
+ reqs.unshift({id:uid(),customer:session.email,name,strength,qty,note,status:'Pending',created:new Date().toISOString()});
+ save('ps_requests',reqs);audit('Request Item',session.email,name);toast('Request submitted');renderRequest(document.getElementById('custContent'));
+}
+
+/* ============ RESERVE & REFILL ============ */
+function renderReserve(c){
+ c.innerHTML=`
+  <h3 style="color:var(--primary);margin-bottom:8px">Reservation</h3>
+  <div class="card" style="margin-bottom:16px">
+    <div class="field"><label>Selected medicines (comma-separated brands)</label><input id="resItems" placeholder="e.g. Biogesic Tab, Bewell-C"></div>
+    <div class="field"><label>Name</label><input id="resName"></div>
+    <div class="field"><label>Contact number</label><input id="resContact" placeholder="09XXXXXXXXX"></div>
+    <div class="field"><label>Pickup date</label><input id="resDate" type="date"></div>
+    <div class="field"><label>Pickup time</label><input id="resTime" type="time"></div>
+    <button class="btn btn-primary" onclick="submitReserve()">Reserve</button>
+  </div>
+  <h3 style="color:var(--primary);margin-bottom:8px">Refill & Dose Reminder Calculator</h3>
+  <div class="card">
+    <div class="field"><label>Quantity (units)</label><input id="calcQty" type="number" min="1"></div>
+    <div class="field"><label>Doses per day</label><input id="calcDose" type="number" min="1"></div>
+    <div class="field"><label>Start date</label><input id="calcStart" type="date"></div>
+    <button class="btn btn-primary" onclick="calcRefill()">Calculate</button>
+    <div id="calcResult" style="margin-top:10px;font-weight:700"></div>
+    <button class="btn btn-outline" style="margin-top:8px" onclick="saveReminder()">Save Reminder</button>
+  </div>
+ `;
+}
+function submitReserve(){
+ const itemsStr=document.getElementById('resItems').value.trim();
+ const name=document.getElementById('resName').value.trim();
+ const contact=document.getElementById('resContact').value.trim();
+ const date=document.getElementById('resDate').value;
+ const time=document.getElementById('resTime').value;
+ if(!itemsStr||!name||!contact||!date||!time){toast('Fill all fields');return}
+ if(!/^09\d{9}$/.test(contact)){toast('Invalid contact number');return}
+ const meds=load('ps_meds',[]);
+ const brands=itemsStr.split(',').map(s=>s.trim()).filter(Boolean);
+ const items=[];
+ for(const b of brands){
+   const m=meds.find(x=>x.brand.toLowerCase()===b.toLowerCase());
+   if(!m){toast('Medicine not found: '+b);return}
+   if(medDisabled(m)){toast('Unavailable: '+b);return}
+   items.push({medId:m.id,brand:m.brand,qty:1,price:m.price});
+ }
+ const d=new Date(date+'T'+time);
+ const day=d.getDay();
+ const mins=d.getHours()*60+d.getMinutes();
+ let open,close;
+ if(day===0){open=9*60;close=17*60} else {open=8*60;close=20*60}
+ if(mins<open||mins>close){toast('Outside operating hours');return}
+ if(d<new Date()){toast('Pickup must be future');return}
+ const res=load('ps_reservations',[]);
+ res.unshift({id:uid(),customer:session.email,name,contact,items,pickupDate:date,pickupTime:time,status:'Pending',created:new Date().toISOString()});
+ save('ps_reservations',res);audit('Reservation',session.email,items.map(i=>i.brand).join(','));
+ toast('Reservation created');
+}
+function calcRefill(){
+ const qty=parseInt(document.getElementById('calcQty').value);
+ const dose=parseInt(document.getElementById('calcDose').value);
+ const start=document.getElementById('calcStart').value;
+ if(!qty||!dose||!start){toast('Fill all fields');return}
+ const days=Math.floor(qty/dose);
+ const runout=new Date(start);runout.setDate(runout.getDate()+days);
+ const refill=new Date(runout);refill.setDate(refill.getDate()-3);
+ document.getElementById('calcResult').innerHTML=`Supply lasts ${days} days. Run-out date: ${runout.toDateString()}. Suggested refill: ${refill.toDateString()}.`;
+ window._lastCalc={qty,dose,start,runout:runout.toISOString(),refill:refill.toISOString()};
+}
+function saveReminder(){
+ if(!window._lastCalc){toast('Calculate first');return}
+ const rems=load('ps_reminders',[]);
+ rems.push({id:uid(),user:session.email,...window._lastCalc});save('ps_reminders',rems);toast('Reminder saved');
+}
+
+/* ============ ASK PHARMACIST ============ */
+function renderAsk(c){
+ c.innerHTML=`<div class="card" style="max-width:520px">
+  <h3>Ask the Pharmacist</h3>
+  <div class="field"><label>Topic</label><select id="askTopic"><option>dosage</option><option>side effects</option><option>drug interaction</option></select></div>
+  <div class="field"><label>Message</label><textarea id="askMsg"></textarea></div>
+  <button class="btn btn-primary" onclick="submitAsk()">Send</button>
+ </div>`;
+}
+function submitAsk(){
+ const topic=document.getElementById('askTopic').value;
+ const msg=document.getElementById('askMsg').value.trim();
+ if(!msg){toast('Enter a message');return}
+ const asks=load('ps_asks',[]);
+ asks.unshift({id:uid(),customer:session.email,topic,msg,status:'Pending',created:new Date().toISOString()});
+ save('ps_asks',asks);audit('Ask Pharmacist',session.email,topic);toast('Sent to pharmacist');
+}
+
+/* ============ CONTACT ============ */
+function renderContact(c){
+ c.innerHTML=`<div class="card">
+  <h3>Contact</h3>
+  <p><strong>Address:</strong> Unit 1, Aspirin Avenue, Barangay Wellness, Davao City</p>
+  <p><strong>Operating Hours:</strong> Mon-Sat: 8:00 AM - 8:00 PM, Sun: 9:00 AM - 5:00 PM</p>
+  <p><strong>Emails:</strong> ${ADMIN_EMAILS.join(', ')}</p>
+  <p><strong>Contact Number:</strong> 0968-731-9598</p>
+ </div>`;
+}
+
+/* ============ ADMIN ============ */
+function showAdmin(p){
+ document.querySelectorAll('#adminSidebar .navitem').forEach(n=>n.classList.toggle('active',n.dataset.panel===p));
+ const titles={dashboard:'Dashboard',medmgmt:'Medicine Management',inventory:'Inventory',orders:'Customer Orders',requests:'Requested Items',reservations:'Reservations',reports:'Reports',audit:'Audit Logs'};
+ document.getElementById('adminTitle').textContent=titles[p];
+ renderAdmin(p);
+}
+function renderAdmin(p){
+ const c=document.getElementById('adminContent');
+ if(p==='dashboard') renderAdminDash(c);
+ else if(p==='medmgmt') renderMedMgmt(c);
+ else if(p==='inventory') renderInventory(c);
+ else if(p==='orders') renderAdminOrders(c);
+ else if(p==='requests') renderAdminRequests(c);
+ else if(p==='reservations') renderAdminRes(c);
+ else if(p==='reports') renderReports(c);
+ else if(p==='audit') renderAudit(c);
+}
+function renderAdminDash(c){
+ const meds=load('ps_meds',[]);
+ const low=meds.filter(m=>stockStatus(m.qty)==='Low Stock').length;
+ const res=load('ps_reservations',[]).filter(r=>r.status==='Pending').length;
+ const orders=load('ps_orders',[]);
+ c.innerHTML=`<div class="grid grid-3">
+  <div class="card stat-card"><div>Total Medicines</div><div class="num">${meds.length}</div></div>
+  <div class="card stat-card"><div>Low Stocks</div><div class="num">${low}</div></div>
+  <div class="card stat-card"><div>Pending Reservations</div><div class="num">${res}</div></div>
+  <div class="card stat-card"><div>Total Orders</div><div class="num">${orders.length}</div></div>
+ </div>`;
+}
+
+/* MEDICINE MANAGEMENT */
+function renderMedMgmt(c){
+ c.innerHTML=`
+  <div class="card" style="margin-bottom:16px">
+    <h3>Add New Medicine</h3>
+    <div class="grid grid-2">
+      <div class="field"><label>Brand Name</label><input id="mBrand"></div>
+      <div class="field"><label>Generic Name</label><input id="mGeneric"></div>
+      <div class="field"><label>Batch Number</label><input id="mBatch"></div>
+      <div class="field"><label>Expiry Date (MM/YYYY)</label><input id="mExpiry" placeholder="MM/YYYY"></div>
+      <div class="field"><label>Category</label><input id="mCat"></div>
+      <div class="field"><label>Dosage Strength</label><input id="mStr"></div>
+      <div class="field"><label>Tablet Form</label><input id="mForm"></div>
+      <div class="field"><label>Price</label><input id="mPrice" type="number" step="0.01"></div>
+      <div class="field"><label>Quantity</label><input id="mQty" type="number" min="0"></div>
+      <div class="field"><label>Image</label><input id="mImg" type="file" accept="image/*" onchange="previewImg(this)"></div>
+    </div>
+    <img id="imgPreview" style="max-height:120px;margin:8px 0;display:none;border-radius:10px">
+    <button class="btn btn-primary" onclick="addMedicine()">Add Medicine</button>
+  </div>
+  <h3 style="color:var(--primary);margin-bottom:8px">Existing Medicines</h3>
+  <div class="table-wrap"><table id="medMgmtTable"></table></div>
+ `;
+ renderMedMgmtTable();
+}
+let imgData='';
+function previewImg(inp){
+ const f=inp.files[0];if(!f)return;
+ const r=new FileReader();r.onload=e=>{imgData=e.target.result;const p=document.getElementById('imgPreview');p.src=imgData;p.style.display='block'};r.readAsDataURL(f);
+}
+function addMedicine(){
+ const brand=document.getElementById('mBrand').value.trim();
+ const generic=document.getElementById('mGeneric').value.trim();
+ const batch=document.getElementById('mBatch').value.trim();
+ const expiry=document.getElementById('mExpiry').value.trim();
+ const cat=document.getElementById('mCat').value.trim();
+ const str=document.getElementById('mStr').value.trim();
+ const form=document.getElementById('mForm').value.trim();
+ const price=parseFloat(document.getElementById('mPrice').value);
+ const qty=parseInt(document.getElementById('mQty').value);
+ if(!brand||!generic||!batch||!expiry||!cat||!str||!form||isNaN(price)||isNaN(qty)){toast('Fill all fields');return}
+ if(!/^\d{2}\/\d{4}$/.test(expiry)){toast('Expiry MM/YYYY');return}
+ const meds=load('ps_meds',[]);
+ meds.unshift({id:uid(),brand,generic,strength:str,form,price,category:cat,batch,expiry,qty,image:imgData});
+ save('ps_meds',meds);audit('Medicine Added',session.email,brand);toast('Medicine added');
+ imgData='';renderMedMgmt(document.getElementById('adminContent'));
+}
+function renderMedMgmtTable(){
+ const meds=load('ps_meds',[]);
+ const t=document.getElementById('medMgmtTable');
+ if(!t)return;
+ t.innerHTML=`<tr><th>Brand</th><th>Category</th><th>Qty</th><th>Expiry</th><th>Actions</th></tr>`+
+  meds.map(m=>`<tr><td>${m.brand}</td><td>${m.category}</td><td>${m.qty}</td><td>${m.expiry}</td><td>
+   <button class="btn btn-ghost btn-sm" onclick="editMed('${m.id}')">Edit</button>
+   <button class="btn btn-ghost btn-sm" onclick="restock('${m.id}')">Restock</button>
+   <button class="btn btn-ghost btn-sm" onclick="delMed('${m.id}')">Delete</button>
+  </td></tr>`).join('');
+}
+function editMed(id){
+  const meds=load('ps_meds',[]);const m=meds.find(x=>x.id===id);
+  const newPrice=prompt('New price',m.price);const newQty=prompt('New qty',m.qty);
+  const newBatch=prompt('New batch number',m.batch);const newExpiry=prompt('New expiry (MM/YYYY)',m.expiry);
+  if(newPrice!==null){m.price=parseFloat(newPrice)}
+  if(newQty!==null){m.qty=parseInt(newQty)}
+  if(newBatch!==null && newBatch.trim()){m.batch=newBatch.trim()}
+  if(newExpiry!==null && /^\d{2}\/\d{4}$/.test(newExpiry.trim())){m.expiry=newExpiry.trim()}
+  save('ps_meds',meds);audit('Medicine Edited',session.email,m.brand);toast('Updated');renderMedMgmt(document.getElementById('adminContent'));
+}
+function restock(id){
+ const meds=load('ps_meds',[]);const m=meds.find(x=>x.id===id);
+ const add=parseInt(prompt('Add quantity',10));
+ if(isNaN(add))return;
+ m.qty+=add;save('ps_meds',meds);audit('Restock',session.email,m.brand+' +'+add);toast('Restocked');renderMedMgmt(document.getElementById('adminContent'));
+}
+function delMed(id){
+ if(!confirm('Delete medicine?'))return;
+ const meds=load('ps_meds',[]);const m=meds.find(x=>x.id===id);
+ const filtered=meds.filter(x=>x.id!==id);save('ps_meds',filtered);
+ audit('Medicine Deleted',session.email,m?m.brand:'');toast('Deleted');renderMedMgmt(document.getElementById('adminContent'));
+}
+
+/* INVENTORY */
+function renderInventory(c){
+ const meds=load('ps_meds',[]);
+ const q=document.getElementById('invSearch')?.value||'';
+ c.innerHTML=`
+  <input id="invSearch" value="${q.replace(/"/g,'&quot;')}" placeholder="Search..." style="padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);margin-bottom:12px" oninput="renderInventory(document.getElementById('adminContent'));const i=document.getElementById('invSearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+  <div class="table-wrap"><table>
+   <tr><th>Brand</th><th>Category</th><th>Qty</th><th>Expiry</th><th>Status</th></tr>
+   ${meds.filter(m=>!q||m.brand.toLowerCase().includes(q.toLowerCase())).map(m=>{
+      const st=expiryStatus(m.expiry)==='Expired'?'Expired':expiryStatus(m.expiry)==='Near Expiry'?'Near Expiry':stockStatus(m.qty);
+      const cls=st==='Expired'||st==='Out of Stock'?'badge-bad':st==='Low Stock'||st==='Near Expiry'?'badge-warn':'badge-ok';
+      return `<tr><td>${m.brand}</td><td>${m.category}</td><td>${m.qty}</td><td>${m.expiry}</td><td><span class="badge ${cls}">${st}</span></td></tr>`;
+   }).join('')}
+  </table></div>`;
+}
+
+/* ORDERS ADMIN */
+function renderAdminOrders(c){
+ const orders=load('ps_orders',[]);
+ c.innerHTML=`<div class="table-wrap"><table>
+  <tr><th>ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Action</th></tr>
+  ${orders.map(o=>`<tr>
+   <td>${o.id.slice(-6)}</td><td>${o.customer}</td><td>${o.items.map(i=>i.brand+' x'+i.qty).join(', ')}</td>
+   <td>₱${o.total.toFixed(2)}</td><td>${o.payment}</td><td>${o.status}</td>
+   <td><select onchange="updateOrderStatus('${o.id}',this.value)">
+     ${['Pending','Processing','Completed','Cancelled'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}
+   </select></td>
+  </tr>`).join('')||'<tr><td colspan="7">No orders</td></tr>'}
+ </table></div>`;
+}
+function updateOrderStatus(id,v){const orders=load('ps_orders',[]);const o=orders.find(x=>x.id===id);o.status=v;save('ps_orders',orders);audit('Order Status',session.email,id+'->'+v);toast('Updated')}
+
+/* REQUESTS ADMIN */
+function renderAdminRequests(c){
+ const reqs=load('ps_requests',[]);
+ c.innerHTML=`<div class="table-wrap"><table>
+  <tr><th>Customer</th><th>Name</th><th>Strength</th><th>Qty</th><th>Note</th><th>Status</th><th>Action</th></tr>
+  ${reqs.map(r=>`<tr><td>${r.customer}</td><td>${r.name}</td><td>${r.strength}</td><td>${r.qty}</td><td>${r.note}</td><td>${r.status}</td>
+   <td>${r.status==='Pending'?`<button class="btn btn-primary btn-sm" onclick="approveReq('${r.id}')">Approve</button> <button class="btn btn-ghost btn-sm" onclick="declineReq('${r.id}')">Decline</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7">No requests</td></tr>'}
+ </table></div>`;
+}
+function approveReq(id){const reqs=load('ps_requests',[]);const r=reqs.find(x=>x.id===id);r.status='Approved';save('ps_requests',reqs);audit('Request Approved',session.email,r.name);toast('Approved');renderAdminRequests(document.getElementById('adminContent'))}
+function declineReq(id){const reqs=load('ps_requests',[]);const r=reqs.find(x=>x.id===id);r.status='Declined';save('ps_requests',reqs);audit('Request Declined',session.email,r.name);toast('Declined');renderAdminRequests(document.getElementById('adminContent'))}
+
+/* RESERVATIONS ADMIN */
+function renderAdminRes(c){
+ const res=load('ps_reservations',[]);
+ c.innerHTML=`<div class="table-wrap"><table>
+  <tr><th>ID</th><th>Customer</th><th>Pickup</th><th>Items</th><th>Status</th><th>Action</th></tr>
+  ${res.map(r=>`<tr><td>${r.id.slice(-6)}</td><td>${r.customer}</td><td>${r.pickupDate} ${r.pickupTime}</td><td>${r.items.map(i=>i.brand+' x'+i.qty).join(', ')}</td><td>${r.status}</td>
+   <td><select onchange="updateResStatus('${r.id}',this.value)">
+     ${['Pending','Ready','Picked Up','Cancelled'].map(s=>`<option ${r.status===s?'selected':''}>${s}</option>`).join('')}
+   </select></td></tr>`).join('')||'<tr><td colspan="6">No reservations</td></tr>'}
+ </table></div>`;
+}
+function updateResStatus(id,v){const res=load('ps_reservations',[]);const r=res.find(x=>x.id===id);r.status=v;save('ps_reservations',res);audit('Reservation Status',session.email,id+'->'+v);toast('Updated')}
+
+/* REPORTS */
+let chartInstances={};
+function renderReports(c){
+ c.innerHTML=`
+  <div class="tabs">
+    <div class="tab active" onclick="switchReport(this,'sales')">Sales</div>
+    <div class="tab" onclick="switchReport(this,'stocks')">Stocks</div>
+    <div class="tab" onclick="switchReport(this,'fast')">Fast Moving</div>
+    <div class="tab" onclick="switchReport(this,'notmoving')">Not Moving</div>
+    <div class="tab" onclick="switchReport(this,'allorders')">All Orders</div>
+  </div>
+  <div id="rep-sales"></div>
+  <div id="rep-stocks" class="hidden"></div>
+  <div id="rep-fast" class="hidden"></div>
+  <div id="rep-notmoving" class="hidden"></div>
+  <div id="rep-allorders" class="hidden"></div>
+ `;
+ renderSalesReport();
+}
+function switchReport(el,id){
+ document.querySelectorAll('#adminContent .tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');
+ ['sales','stocks','fast','notmoving','allorders'].forEach(x=>document.getElementById('rep-'+x).classList.toggle('hidden',x!==id));
+ if(id==='sales')renderSalesReport();
+ if(id==='stocks')renderStocksReport();
+ if(id==='fast')renderFastReport();
+ if(id==='notmoving')renderNotMovingReport();
+ if(id==='allorders')renderAllOrdersReport();
+}
+function exportXLSX(rows,cols,name){
+ const ws=XLSX.utils.json_to_sheet(rows,{header:cols});
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,name);
+ XLSX.writeFile(wb,name+'.xlsx');
+}
+function exportPDF(title,head,body){
+ const {jsPDF}=window.jspdf;
+ const doc=new jsPDF();
+ doc.text(title,14,16);
+ doc.autoTable({head:[head],body, startY:22});
+ doc.save(title.replace(/\s/g,'_')+'.pdf');
+}
+
+function renderSalesReport(){
+ const orders=load('ps_orders',[]);
+ const agg={};
+ orders.forEach(o=>o.items.forEach(i=>{agg[i.brand]=(agg[i.brand]||0)+i.qty}));
+ const rows=Object.keys(agg).map(b=>({Brand:b,Units:agg[b]}));
+ const total=orders.reduce((a,o)=>a+o.total,0);
+ const el=document.getElementById('rep-sales');
+ el.innerHTML=`
+  <div class="card"><p>Total Sales: ₱${total.toFixed(2)}</p>
+  <canvas id="salesChart" height="120"></canvas>
+  <div class="table-wrap" style="margin-top:12px"><table><tr><th>Brand</th><th>Units Sold</th></tr>${rows.map(r=>`<tr><td>${r.Brand}</td><td>${r.Units}</td></tr>`).join('')||'<tr><td colspan="2">No data</td></tr>'}</table></div>
+  <div style="margin-top:10px;display:flex;gap:8px">
+    <button class="btn btn-primary btn-sm" onclick="exportSalesXLSX()">Download Excel</button>
+    <button class="btn btn-outline btn-sm" onclick="exportSalesPDF()">Download PDF</button>
+  </div></div>`;
+ const ctx=document.getElementById('salesChart');
+ if(chartInstances.sales) chartInstances.sales.destroy();
+ chartInstances.sales=new Chart(ctx,{type:'bar',data:{labels:rows.map(r=>r.Brand),datasets:[{label:'Units Sold',data:rows.map(r=>r.Units),backgroundColor:'#2b7de9'}]},options:{responsive:true}});
+ window._salesRows=rows;
+}
+function exportSalesXLSX(){exportXLSX(window._salesRows,['Brand','Units'],'Sales')}
+function exportSalesPDF(){const rows=window._salesRows.map(r=>[r.Brand,r.Units]);exportPDF('Sales Report',['Brand','Units Sold'],rows)}
+
+function renderStocksReport(){
+ const meds=load('ps_meds',[]);
+ const rows=meds.map(m=>({Brand:m.brand,Qty:m.qty,Expiry:m.expiry,Status:expiryStatus(m.expiry)==='Expired'?'Expired':expiryStatus(m.expiry)==='Near Expiry'?'Near Expiry':stockStatus(m.qty)}));
+ const el=document.getElementById('rep-stocks');
+ el.innerHTML=`
+  <div class="card">
+  <canvas id="stockChart" height="120"></canvas>
+  <div class="table-wrap" style="margin-top:12px"><table><tr><th>Brand</th><th>Qty</th><th>Expiry</th><th>Status</th></tr>${rows.map(r=>`<tr><td>${r.Brand}</td><td>${r.Qty}</td><td>${r.Expiry}</td><td>${r.Status}</td></tr>`).join('')}</table></div>
+  <div style="margin-top:10px;display:flex;gap:8px">
+    <button class="btn btn-primary btn-sm" onclick="exportStocksXLSX()">Download Excel</button>
+    <button class="btn btn-outline btn-sm" onclick="exportStocksPDF()">Download PDF</button>
+  </div></div>`;
+ const ctx=document.getElementById('stockChart');
+ if(chartInstances.stocks) chartInstances.stocks.destroy();
+ chartInstances.stocks=new Chart(ctx,{type:'bar',data:{labels:rows.map(r=>r.Brand),datasets:[{label:'Qty',data:rows.map(r=>r.Qty),backgroundColor:'#0ea5e9'}]},options:{responsive:true}});
+ window._stockRows=rows;
+}
+function exportStocksXLSX(){exportXLSX(window._stockRows,['Brand','Qty','Expiry','Status'],'Stocks')}
+function exportStocksPDF(){const rows=window._stockRows.map(r=>[r.Brand,r.Qty,r.Expiry,r.Status]);exportPDF('Stocks Report',['Brand','Qty','Expiry','Status'],rows)}
+
+function renderFastReport(){
+ const orders=load('ps_orders',[]);
+ const agg={};
+ orders.forEach(o=>o.items.forEach(i=>{agg[i.brand]=(agg[i.brand]||0)+i.qty}));
+ const sorted=Object.keys(agg).map(b=>({Brand:b,Units:agg[b]})).sort((a,b)=>b.Units-a.Units).slice(0,10);
+ const el=document.getElementById('rep-fast');
+ el.innerHTML=`
+  <div class="card">
+  <canvas id="fastChart" height="120"></canvas>
+  <div class="table-wrap" style="margin-top:12px"><table><tr><th>Brand</th><th>Units Sold</th></tr>${sorted.map(r=>`<tr><td>${r.Brand}</td><td>${r.Units}</td></tr>`).join('')||'<tr><td colspan="2">No data</td></tr>'}</table></div>
+  <div style="margin-top:10px;display:flex;gap:8px">
+    <button class="btn btn-primary btn-sm" onclick="exportFastXLSX()">Download Excel</button>
+    <button class="btn btn-outline btn-sm" onclick="exportFastPDF()">Download PDF</button>
+  </div></div>`;
+ const ctx=document.getElementById('fastChart');
+ if(chartInstances.fast) chartInstances.fast.destroy();
+ chartInstances.fast=new Chart(ctx,{type:'bar',data:{labels:sorted.map(r=>r.Brand),datasets:[{label:'Units',data:sorted.map(r=>r.Units),backgroundColor:'#16a34a'}]},options:{responsive:true,indexAxis:'y'}});
+ window._fastRows=sorted;
+}
+function exportFastXLSX(){exportXLSX(window._fastRows,['Brand','Units'],'FastMoving')}
+function exportFastPDF(){const rows=window._fastRows.map(r=>[r.Brand,r.Units]);exportPDF('Fast Moving Items',['Brand','Units Sold'],rows)}
+
+function renderNotMovingReport(){
+ const orders=load('ps_orders',[]);
+ const sold=new Set();
+ const cutoff=Date.now()-30*86400000;
+ orders.filter(o=>new Date(o.date).getTime()>=cutoff).forEach(o=>o.items.forEach(i=>sold.add(i.brand)));
+ const meds=load('ps_meds',[]);
+ const rows=meds.filter(m=>!sold.has(m.brand)).map(m=>({Brand:m.brand,Qty:m.qty,Category:m.category}));
+ const el=document.getElementById('rep-notmoving');
+ el.innerHTML=`
+  <div class="card">
+  <div class="table-wrap"><table><tr><th>Brand</th><th>Qty</th><th>Category</th></tr>${rows.map(r=>`<tr><td>${r.Brand}</td><td>${r.Qty}</td><td>${r.Category}</td></tr>`).join('')||'<tr><td colspan="3">None</td></tr>'}</table></div>
+  <div style="margin-top:10px;display:flex;gap:8px">
+    <button class="btn btn-primary btn-sm" onclick="exportNotMovingXLSX()">Download Excel</button>
+    <button class="btn btn-outline btn-sm" onclick="exportNotMovingPDF()">Download PDF</button>
+  </div></div>`;
+ window._nmRows=rows;
+}
+function exportNotMovingXLSX(){exportXLSX(window._nmRows,['Brand','Qty','Category'],'NotMoving')}
+function exportNotMovingPDF(){const rows=window._nmRows.map(r=>[r.Brand,r.Qty,r.Category]);exportPDF('Not Moving Items',['Brand','Qty','Category'],rows)}
+
+function renderAllOrdersReport(){
+ const orders=load('ps_orders',[]);
+ const rows=orders.map(o=>({ID:o.id.slice(-6),Customer:o.customer,Total:o.total.toFixed(2),Payment:o.payment,Status:o.status,Date:new Date(o.date).toLocaleString()}));
+ const el=document.getElementById('rep-allorders');
+ el.innerHTML=`
+  <div class="card">
+  <div class="table-wrap"><table><tr><th>ID</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th></tr>${rows.map(r=>`<tr><td>${r.ID}</td><td>${r.Customer}</td><td>₱${r.Total}</td><td>${r.Payment}</td><td>${r.Status}</td><td>${r.Date}</td></tr>`).join('')||'<tr><td colspan="6">No orders</td></tr>'}</table></div>
+  <div style="margin-top:10px;display:flex;gap:8px">
+    <button class="btn btn-primary btn-sm" onclick="exportAllOrdersXLSX()">Download Excel</button>
+    <button class="btn btn-outline btn-sm" onclick="exportAllOrdersPDF()">Download PDF</button>
+  </div></div>`;
+ window._aoRows=rows;
+}
+function exportAllOrdersXLSX(){exportXLSX(window._aoRows,['ID','Customer','Total','Payment','Status','Date'],'AllOrders')}
+function exportAllOrdersPDF(){const rows=window._aoRows.map(r=>[r.ID,r.Customer,'₱'+r.Total,r.Payment,r.Status,r.Date]);exportPDF('All Customer Orders',['ID','Customer','Total','Payment','Status','Date'],rows)}
+
+/* AUDIT */
+function renderAudit(c){
+ const logs=load('ps_audit',[]);
+ const dv=document.getElementById('auditDate')?.value||'';
+ const av=document.getElementById('auditAction')?.value||'';
+ c.innerHTML=`
+  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+    <input id="auditDate" type="date" value="${dv}" style="padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text)" oninput="renderAudit(document.getElementById('adminContent'))">
+    <input id="auditAction" value="${av.replace(/"/g,'&quot;')}" placeholder="Action filter" style="padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text)" oninput="renderAudit(document.getElementById('adminContent'));const i=document.getElementById('auditAction');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+  </div>
+  <div class="table-wrap"><table>
+   <tr><th>Time</th><th>Action</th><th>Email</th><th>Detail</th></tr>
+   ${logs.filter(l=>{
+      if(dv && !l.ts.startsWith(dv)) return false;
+      if(av && !l.action.toLowerCase().includes(av.toLowerCase())) return false;
+      return true;
+   }).map(l=>`<tr><td>${new Date(l.ts).toLocaleString()}</td><td>${l.action}</td><td>${l.email}</td><td>${l.detail}</td></tr>`).join('')||'<tr><td colspan="4">No logs</td></tr>'}
+  </table></div>`;
+}
+
+/* ============ ANTE ============ */
+function toggleAnte(){document.getElementById('anteChat').classList.toggle('open')}
+function anteSend(){
+ const inp=document.getElementById('anteInput');const t=inp.value.trim();if(!t)return;
+ addAnteMsg(t,'user');inp.value='';
+ const reply=anteReply(t);setTimeout(()=>addAnteMsg(reply,'bot'),300);
+}
+function addAnteMsg(t,who){
+ const d=document.createElement('div');d.className='msg '+who;d.textContent=t;
+ document.getElementById('anteMsgs').appendChild(d);
+ document.getElementById('anteMsgs').scrollTop=99999;
+}
+function anteReply(q){
+ const lq=q.toLowerCase();
+ const meds=load('ps_meds',[]);
+ if(/symptom|diagnos|prescri|dose for|should i take|medicine for/i.test(lq)){
+   return "I can't diagnose or prescribe. Please use Ask the Pharmacist form for medical advice.";
+ }
+ const found=meds.find(m=>lq.includes(m.brand.toLowerCase())||lq.includes(m.generic.toLowerCase()));
+ if(found){
+   if(/price|cost|how much/.test(lq)) return `${found.brand} costs ₱${found.price.toFixed(2)}. Stock: ${stockStatus(found.qty)} (${found.qty} units). Expiry: ${found.expiry}.`;
+   if(/stock|available|availability/.test(lq)) return `${found.brand}: ${stockStatus(found.qty)} (${found.qty} units). Expiry ${found.expiry}.`;
+   return `${found.brand} — ${found.generic}, ${found.strength}, ${found.form}. Price ₱${found.price.toFixed(2)}, stock ${found.qty}.`;
+ }
+ if(/generic|brand/.test(lq)) return "Try the Brand vs Generic button on Medicines page (e.g., Diatabs vs Imodium).";
+ if(/hour|open|time/.test(lq)) return "Operating hours: Mon-Sat 8:00 AM-8:00 PM, Sun 9:00 AM-5:00 PM.";
+ if(/reserve|reservation/.test(lq)) return "Go to Reserve & Refill panel, fill the form with name, contact, pickup date/time within hours.";
+ if(/pay|payment|checkout/.test(lq)) return "Checkout accepts online payment only: GCash, Maya, MariBank.";
+ if(/where|find|feature/.test(lq)) return "Use the left sidebar: Medicines, Dashboard, Request Items, Reserve & Refill, Ask Pharmacist, Contact.";
+ return "Hi! I'm Ante. Ask me about medicine prices, stock, brand vs generic, hours, reservations, or payments.";
+}
+function initAnte(){
+ const msgs=document.getElementById('anteMsgs');
+ msgs.innerHTML='<div class="msg bot">Hi! I\'m Ante, your Pharma-See assistant. How can I help?</div>';
+ const quick=document.getElementById('anteQuick');
+ ['Price of Biogesic?','Stock of Diatabs?','Operating hours','How to reserve','Payment methods'].forEach(t=>{
+   const b=document.createElement('button');b.className='btn btn-ghost btn-sm';b.textContent=t;
+   b.onclick=()=>{document.getElementById('anteInput').value=t;anteSend()};
+   quick.appendChild(b);
+ });
+}
+
+/* ============ INIT ============ */
+seed();
+syncSeedImages();
+if(!localStorage.getItem('ps_orders_seeded')){seedSampleOrders();localStorage.setItem('ps_orders_seeded','1')}
+applyTheme();
+initAnte();
+updateCartCount();
+if(session){
+ if(session.role==='admin') showApp('admin'); else showApp('customer');
+}
+// landing page medicine carousel
+let carList=load('ps_meds',[]);
+if(!carList.length) carList=MEDS_SEED;
+let carIdx=0,carTimer=null;
+function carRender(back){
+ const m=carList[carIdx];if(!m)return;
+ const list=imgCandidates(m);
+ const enc=encodeURIComponent(JSON.stringify(list));
+ const stage=document.getElementById('carStage');
+ stage.classList.toggle('back',!!back);
+ stage.style.animation='none';void stage.offsetWidth;stage.style.animation='';
+ document.getElementById('carImg').innerHTML=list.length
+   ?`<img src="${list[0]}" alt="${m.brand}" data-c="${enc}" data-i="0" onerror="imgNext(this)">`
+   :'<div class="placeholder">💊</div>';
+ document.getElementById('carName').textContent=m.brand;
+ document.getElementById('carSub').textContent=`${m.generic} • ${m.strength} • ${m.form}`;
+ document.getElementById('carPrice').textContent='₱'+m.price.toFixed(2);
+ document.querySelectorAll('.car-dot').forEach((d,i)=>d.classList.toggle('active',i===carIdx));
+}
+function carMove(step){
+ carIdx=(carIdx+step+carList.length)%carList.length;
+ carRender(step<0);carRestart();
+}
+function carGo(i){carMove(i-carIdx)}
+function carRestart(){clearInterval(carTimer);carTimer=setInterval(()=>carMove(1),4500)}
+(function initCarousel(){
+ const dots=document.getElementById('carDots');
+ dots.innerHTML=carList.map((_,i)=>`<button class="car-dot${i===0?' active':''}" onclick="carGo(${i})" aria-label="Go to medicine ${i+1}"></button>`).join('');
+ const box=document.getElementById('medCarousel');
+ let sx=null;
+ box.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+ box.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)carMove(dx<0?1:-1);sx=null});
+ box.addEventListener('mouseenter',()=>clearInterval(carTimer));
+ box.addEventListener('mouseleave',carRestart);
+ carRender();carRestart();
+})();
+</script>
+</body>
+</html>
