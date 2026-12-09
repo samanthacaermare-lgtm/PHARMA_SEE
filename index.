@@ -358,7 +358,7 @@ tr:nth-child(even) td{background:var(--surface2)}
 <!-- ADMIN APP -->
 <div class="app" id="adminApp">
   <aside class="sidebar" id="adminSidebar">
-    <div class="brand">Admin Panel</div>
+    <div class="brand">Admin</div>
     <div class="navitem active" data-panel="dashboard" onclick="showAdmin('dashboard')">📊 Dashboard</div>
     <div class="navitem" data-panel="medmgmt" onclick="showAdmin('medmgmt')">➕ Medicine Mgmt</div>
     <div class="navitem" data-panel="inventory" onclick="showAdmin('inventory')">📦 Inventory</div>
